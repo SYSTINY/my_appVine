@@ -1,0 +1,30 @@
+[project]
+name = "py"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "SYSTINY", email = "mittschenko@yahoo.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "pyqt5==5.15.11",
+    "pyqt5-qt5==5.15.2",
+    "sqlalchemy>=2.1.10",
+]
+
+[project.scripts]
+py = "py:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.22.3",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
