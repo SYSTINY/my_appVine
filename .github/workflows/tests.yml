@@ -39,8 +39,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # Шаг 5: запускаем тесты.
-      # conftest.py сам ставит QT_QPA_PLATFORM=offscreen,
-      # поэтому GUI-тесты проходят на сервере без экрана.
+      # Шаг 5: ставим системные библиотеки Qt и виртуальный дисплей Xvfb.
+      # Без них QApplication на headless-раннере падает с Segmentation fault
+      # (известная проблема: https://pytest-qt.readthedocs.io/en/latest/troubleshooting.html)
+      - name: Install Qt system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libfontconfig1 libgl1 libglib2.0-0 \
+            libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
+            libxcb-cursor0 libxcb-xfixes0
+
+      # Шаг 6: запускаем тесты под виртуальным дисплеем Xvfb (платформа xcb).
+      # conftest.py использует setdefault: раз QT_QPA_PLATFORM уже задан (xcb),
+      # он не подменяет его на offscreen.
       - name: Run tests
-        run: pytest -v
+        env:
+          QT_QPA_PLATFORM: xcb
+          DISPLAY: :99
+        run: xvfb-run -a pytest -v
