@@ -1,0 +1,46 @@
+# CI-воркфлоу: автоматический запуск тестов проекта
+# Срабатывает при push и pull request в ветки main и feature/*
+
+name: Tests
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Шаг 1: скачиваем код репозитория на runner (виртуальную машину GitHub)
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Шаг 2: устанавливаем Python 3.11 (как требует методичка)
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Шаг 3: кэшируем pip-пакеты — ускорение повторных запусков
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: ${{ runner.os }}-pip-
+
+      # Шаг 4: ставим зависимости из requirements.txt
+      # (PyQt5, matplotlib, SQLAlchemy, pytest)
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Шаг 5: запускаем тесты.
+      # conftest.py сам ставит QT_QPA_PLATFORM=offscreen,
+      # поэтому GUI-тесты проходят на сервере без экрана.
+      - name: Run tests
+        run: pytest -v
