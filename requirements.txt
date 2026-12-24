@@ -1,4 +1,7 @@
-PyQt5>=5.15
+# Пины нужны: без них резолвер берёт PyQt5-Qt5 5.15.19, который не совпадает
+# по версии с биндингами PyQt5 — при создании QApplication получается Segmentation fault
+PyQt5==5.15.11
+PyQt5-Qt5==5.15.2
 matplotlib>=3.5
 SQLAlchemy>=2.0
 pytest>=7.0
